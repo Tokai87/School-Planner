@@ -59,3 +59,8 @@ Only emails added under *OAuth consent screen → Test users* can sign in. Publi
 ## Notes
 - Production hosting must serve `index.html` for unknown paths (SPA fallback) so `/auth/callback` works on refresh.
 - `/terms` and `/privacy` pages do not exist yet; the Welcome screen shows the wording as plain text.
+
+## Dasar Privasi & Syarat (public)
+- Laman: `/privacy` dan `/terms` (boleh dibuka tanpa log masuk). Teks di `src/lib/legal.ts` (EN + BM).
+- **WAJIB tukar** `CONTACT_EMAIL` dalam `src/lib/legal.ts` kepada emel sebenar anda sebelum kongsi.
+- Untuk guna awam: Google Cloud Console → OAuth consent screen → Publishing status → "In production", dan letak pautan `/privacy` & `/terms` di situ.
