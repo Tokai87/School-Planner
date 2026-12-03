@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { CalendarDays, ChevronRight, CircleUser, Languages, Library, LogOut, Pencil, ShieldCheck, StickyNote, type LucideIcon } from "lucide-react";
 import { PageHeader, PageShell } from "@/components/planner/ui";
+import DonateCard from "@/components/planner/DonateCard";
 import ParentLinkCard from "@/components/planner/ParentLinkCard";
 import { LangToggle } from "@/components/ui/LangToggle";
 import { Alert } from "@/components/ui/Alert";
@@ -76,6 +77,13 @@ export default function SettingsPage() {
           {L("Rancang+ v1.0. Your planner is private to your account. A parent can only view it if you link them yourself.", "Rancang+ v1.0. Perancang anda adalah peribadi kepada akaun anda. Ibu bapa hanya boleh melihatnya jika anda memautkan mereka sendiri.")}
         </p>
       </div>
+
+      {profile?.role !== "primary_student" && (
+        <>
+          <h2 className="pl-h2">{L("Support", "Sokongan")}</h2>
+          <DonateCard />
+        </>
+      )}
 
       <p className="pl-mut" style={{ margin: "10px 4px 0" }}><Link to="/privacy" style={{ color: "var(--a)", fontWeight: 600 }}>{L("Privacy Policy", "Dasar Privasi")}</Link> · <Link to="/terms" style={{ color: "var(--a)", fontWeight: 600 }}>{L("Terms of Service", "Syarat Perkhidmatan")}</Link></p>
 

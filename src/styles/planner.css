@@ -190,3 +190,4 @@ button.pl-cl{cursor:pointer}
 .pl-pill{padding:0 12px;font-size:13px}
 .pl-pill svg{display:none}
 .pl-hd h1{white-space:nowrap}
+.pl-qr{display:block;width:100%;max-width:300px;height:auto;margin:0 auto;border-radius:18px}
