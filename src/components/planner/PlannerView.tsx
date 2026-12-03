@@ -1,32 +1,33 @@
 import { useState } from "react";
 import { Check, ChevronRight, Plus, Sparkles } from "lucide-react";
 import { Empty, Sheet, useAction } from "@/components/planner/ui";
+import TimetableBoard, { WeekChips } from "@/components/planner/TimetableBoard";
+import DefaultSubjects from "@/components/planner/DefaultSubjects";
 import { EntryForm } from "@/pages/planner/TimetablePage";
 import { TaskForm } from "@/pages/planner/TasksPage";
 import { ExamForm } from "@/pages/planner/ExamsPage";
 import { SubjectForm } from "@/pages/planner/SubjectsPage";
 import { useLang } from "@/hooks/useLang";
 import { usePlanner } from "@/hooks/usePlanner";
-import { WEEKDAYS, daysUntil, fmtDate, hhmm, isoWeekday, relativeDay, starterSubjects, subjectIcon, tint, type Entry, type Exam, type PlannerData, type Subject, type Task } from "@/lib/planner";
+import { daysUntil, fmtDate, hhmm, isoWeekday, relativeDay, subjectIcon, tint, type Entry, type Exam, type PlannerData, type Subject, type Task } from "@/lib/planner";
 
 type Tab = "timetable" | "homework" | "exams" | "subjects";
-type Editing = { kind: "entry"; v: Entry | null } | { kind: "task"; v: Task | null } | { kind: "exam"; v: Exam | null } | { kind: "subject"; v: Subject | null } | null;
+type Editing = { kind: "entry"; v: Entry | null } | { kind: "task"; v: Task | null } | { kind: "exam"; v: Exam | null } | { kind: "subject"; v: Subject | null } | { kind: "defaults"; v: null } | null;
 
 /**
  * Timetable / Homework / Exams (+ Subjects when editable) for one planner.
  * Read-only for a linked student's snapshot; editable for a child record kept by a parent
  * (render it inside <ChildScope> so the forms read and write that child's rows).
  */
-export default function PlannerView({ data, editable, secondary }: { data: PlannerData; editable: boolean; secondary?: boolean }) {
+export default function PlannerView({ data, editable, secondary, level }: { data: PlannerData; editable: boolean; secondary?: boolean; level?: string | null }) {
   const { L, lang } = useLang();
-  const { edit, addMany } = usePlanner();
+  const { edit } = usePlanner();
   const [tab, setTab] = useState<Tab>("timetable");
   const [day, setDay] = useState(isoWeekday(new Date()));
   const [editing, setEditing] = useState<Editing>(null);
   const act = useAction();
 
   const subj = new Map(data.subjects.map((s) => [s.id, s]));
-  const today = isoWeekday(new Date());
   const rows = data.timetable_entries.filter((e) => e.weekday === day).sort((a, b) => a.start_time.localeCompare(b.start_time));
   const todo = data.tasks.filter((t) => !t.done).sort((a, b) => a.due_date.localeCompare(b.due_date));
   const done = data.tasks.filter((t) => t.done);
@@ -57,32 +58,15 @@ export default function PlannerView({ data, editable, secondary }: { data: Plann
 
       {tab === "timetable" && (
         <>
-          <div className="pl-days" role="tablist">
-            {WEEKDAYS.map((w) => (
-              <button key={w.n} type="button" role="tab" aria-selected={day === w.n} className={w.n === today ? "td" : undefined} onClick={() => setDay(w.n)}>
-                {lang === "ms" ? w.msShort : w.enShort}
-                <i style={{ opacity: data.timetable_entries.some((e) => e.weekday === w.n) ? 1 : 0 }} />
-              </button>
-            ))}
-          </div>
+          <WeekChips day={day} onPick={setDay} has={(n) => data.timetable_entries.some((e) => e.weekday === n)} />
           {needSubjects ? goSubjects : (
             <>
               <AddBtn label={L("Add a class", "Tambah kelas")} onClick={() => setEditing({ kind: "entry", v: null })} />
               {rows.length === 0 ? (
                 <Empty icon={ChevronRight} title={data.timetable_entries.length ? L("No classes on this day", "Tiada kelas pada hari ini") : L("No timetable yet", "Belum ada jadual")} text={!editable && !data.timetable_entries.length ? L("Your child hasn't added their classes yet.", "Anak anda belum menambah kelas.") : undefined} />
-              ) : rows.map((e) => {
-                const s = subj.get(e.subject_id);
-                const Icon = subjectIcon(s?.name ?? "");
-                const c = s?.color ?? "#3B82F6";
-                return (
-                  <button key={e.id} type="button" className="pl-row tm" {...rowProps(() => setEditing({ kind: "entry", v: e }))}>
-                    <span className="pl-time"><b>{hhmm(e.start_time)}</b>{hhmm(e.end_time)}</span>
-                    <span className="pl-ic" style={{ background: tint(c), color: c }}><Icon size={22} aria-hidden="true" /></span>
-                    <span className="pl-tx"><b>{s?.name ?? "—"}</b><small>{[s?.teacher, e.room && L(`Room ${e.room}`, `Bilik ${e.room}`)].filter(Boolean).join(" · ") || " "}</small></span>
-                    {editable && <ChevronRight size={18} aria-hidden="true" className="pl-cv" />}
-                  </button>
-                );
-              })}
+              ) : (
+                <TimetableBoard entries={data.timetable_entries} subjects={data.subjects} day={day} onPick={editable ? (e) => setEditing({ kind: "entry", v: e }) : undefined} />
+              )}
             </>
           )}
         </>
@@ -125,8 +109,8 @@ export default function PlannerView({ data, editable, secondary }: { data: Plann
       {tab === "subjects" && editable && (
         <>
           {data.subjects.length === 0 && (
-            <button type="button" className="pl-btn pl-pri pl-wide pl-addrow" disabled={act.busy} onClick={() => void act.run(() => addMany("subjects", starterSubjects(secondary ? "secondary_student" : "primary_student", lang)))}>
-              <Sparkles size={18} aria-hidden="true" /> {L("Add common subjects", "Tambah subjek biasa")}
+            <button type="button" className="pl-btn pl-pri pl-wide pl-addrow" onClick={() => setEditing({ kind: "defaults", v: null })}>
+              <Sparkles size={18} aria-hidden="true" /> {L("Add default subjects", "Tambah subjek lalai")}
             </button>
           )}
           <AddBtn label={L("Add a subject", "Tambah subjek")} onClick={() => setEditing({ kind: "subject", v: null })} />
@@ -151,6 +135,7 @@ export default function PlannerView({ data, editable, secondary }: { data: Plann
           {editing?.kind === "task" && <TaskForm initial={editing.v} onClose={close} />}
           {editing?.kind === "exam" && <ExamForm initial={editing.v} onClose={close} />}
           {editing?.kind === "subject" && <SubjectForm initial={editing.v} onClose={close} />}
+          {editing?.kind === "defaults" && <DefaultSubjects level={level} role={secondary ? "secondary_student" : "primary_student"} onClose={close} />}
         </Sheet>
       )}
     </>
@@ -176,6 +161,7 @@ export default function PlannerView({ data, editable, secondary }: { data: Plann
 }
 
 function sheetTitle(e: NonNullable<Editing>, L: (en: string, ms: string) => string): string {
+  if (e.kind === "defaults") return L("Default subjects", "Subjek lalai");
   const n = e.v === null;
   if (e.kind === "entry") return n ? L("New class", "Kelas baharu") : L("Edit class", "Ubah kelas");
   if (e.kind === "task") return n ? L("New homework", "Kerja sekolah baharu") : L("Edit homework", "Ubah kerja sekolah");

@@ -4,7 +4,8 @@ import { Empty, Field, FormFooter, LoadGate, PageHeader, PageShell, Sheet, Swatc
 import { useAuth } from "@/hooks/useAuth";
 import { useLang } from "@/hooks/useLang";
 import { usePlanner } from "@/hooks/usePlanner";
-import { COLORS, starterSubjects, subjectIcon, tint, type Subject } from "@/lib/planner";
+import DefaultSubjects from "@/components/planner/DefaultSubjects";
+import { COLORS, subjectIcon, tint, type Subject } from "@/lib/planner";
 
 export function SubjectForm({ initial, onClose }: { initial: Subject | null; onClose: () => void }) {
   const { L } = useLang();
@@ -34,9 +35,8 @@ export function SubjectForm({ initial, onClose }: { initial: Subject | null; onC
 export default function SubjectsPage() {
   const { profile } = useAuth();
   const { L, lang } = useLang();
-  const { data, addMany } = usePlanner();
-  const [editing, setEditing] = useState<Subject | "new" | null>(null);
-  const seed = useAction();
+  const { data } = usePlanner();
+  const [editing, setEditing] = useState<Subject | "new" | "defaults" | null>(null);
   useOpenOnNew(() => setEditing("new"));
   if (!profile) return null;
 
@@ -50,11 +50,10 @@ export default function SubjectsPage() {
       <LoadGate>
         {subjects.length === 0 ? (
           <Empty icon={Library} title={L("No subjects yet", "Belum ada subjek")} text={L("Add your subjects first — then you can build your timetable and link homework to them.", "Tambah subjek anda dahulu — kemudian anda boleh bina jadual dan kaitkan kerja sekolah.")}>
-            <button type="button" className="pl-btn pl-pri" disabled={seed.busy} onClick={() => void seed.run(() => addMany("subjects", starterSubjects(profile.role, lang)))}>
-              <Sparkles size={18} aria-hidden="true" /> {L("Add common subjects", "Tambah subjek biasa")}
+            <button type="button" className="pl-btn pl-pri" onClick={() => setEditing("defaults")}>
+              <Sparkles size={18} aria-hidden="true" /> {L("Add default subjects", "Tambah subjek lalai")}
             </button>
             <button type="button" className="pl-btn pl-gh" onClick={() => setEditing("new")}>{L("Add my own", "Tambah sendiri")}</button>
-            {seed.error && <p className="pl-err" role="alert">{seed.error}</p>}
           </Empty>
         ) : (
           subjects.map((s) => {
@@ -69,9 +68,11 @@ export default function SubjectsPage() {
             );
           })
         )}
+        {subjects.length > 0 && <button type="button" className="pl-btn pl-gh pl-wide" onClick={() => setEditing("defaults")}><Sparkles size={18} aria-hidden="true" /> {L("Add default subjects", "Tambah subjek lalai")}</button>}
       </LoadGate>
-      <Sheet open={editing !== null} onClose={close} title={editing && editing !== "new" ? L("Edit subject", "Ubah subjek") : L("New subject", "Subjek baharu")}>
-        {editing !== null && <SubjectForm initial={editing === "new" ? null : editing} onClose={close} />}
+      <Sheet open={editing !== null} onClose={close} title={editing === "defaults" ? L("Default subjects", "Subjek lalai") : editing && editing !== "new" ? L("Edit subject", "Ubah subjek") : L("New subject", "Subjek baharu")}>
+        {editing === "defaults" && <DefaultSubjects level={profile.school_level} role={profile.role} onClose={close} />}
+        {editing !== null && editing !== "defaults" && <SubjectForm initial={editing === "new" ? null : editing} onClose={close} />}
       </Sheet>
     </PageShell>
   );

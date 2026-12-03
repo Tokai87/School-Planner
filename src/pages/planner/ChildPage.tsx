@@ -25,7 +25,7 @@ export default function ChildPage() {
       <PageHeader title={child.full_name} sub={sub || undefined} back="/children" />
       <button type="button" className="pl-btn pl-gh pl-wide pl-addrow" onClick={() => setEditing(true)}><Pencil size={16} aria-hidden="true" /> {L("Edit details", "Ubah butiran")}</button>
       <ChildScope childId={child.id}>
-        <PlannerView data={scopeToChild(data, child.id)} editable secondary={!isPrimaryLevel(child.school_level)} />
+        <PlannerView data={scopeToChild(data, child.id)} editable secondary={!isPrimaryLevel(child.school_level)} level={child.school_level} />
       </ChildScope>
       <Sheet open={editing} onClose={() => setEditing(false)} title={L("Edit child", "Ubah butiran anak")}>
         {editing && <ChildForm initial={child} onClose={() => setEditing(false)} />}

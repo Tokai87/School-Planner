@@ -24,7 +24,7 @@ export function PageShell({ children }: { children: ReactNode }) {
   return <div className={`pl ${accent}`}>{children}</div>;
 }
 
-export function PageHeader({ title, sub, onAdd, addLabel, back }: { title: string; sub?: string; onAdd?: () => void; addLabel?: string; back?: string }) {
+export function PageHeader({ title, sub, onAdd, addLabel, back, extra }: { title: string; sub?: string; onAdd?: () => void; addLabel?: string; back?: string; extra?: ReactNode }) {
   const { profile } = useAuth();
   const { L } = useLang();
   return (
@@ -36,6 +36,7 @@ export function PageHeader({ title, sub, onAdd, addLabel, back }: { title: strin
         <h1>{title}</h1>
         {sub && <small>{sub}</small>}
       </div>
+      {extra}
       {onAdd && (
         <button type="button" className="pl-add" onClick={onAdd} aria-label={addLabel ?? L("Add", "Tambah")}>
           <Plus size={24} aria-hidden="true" />
