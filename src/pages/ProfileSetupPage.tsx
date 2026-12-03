@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check } from "lucide-react";
@@ -57,6 +57,9 @@ function ProfileForm({ role, mode }: { role: Role; mode: "create" | "edit" }) {
   const meta = useRoleMeta()(role);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const needsConsent = mode === "create" && role === "primary_student";
+  const [consent, setConsent] = useState(false);
+  const [consentErr, setConsentErr] = useState(false);
 
   const googleName = (user?.user_metadata?.full_name as string | undefined) ?? "";
   const schema = useMemo(() => schemaFor(role, lang), [role, lang]);
@@ -99,8 +102,9 @@ function ProfileForm({ role, mode }: { role: Role; mode: "create" | "edit" }) {
 
   async function onSubmit(values: FormValues) {
     setSubmitError(null);
+    if (needsConsent && !consent) { setConsentErr(true); return; }
     try {
-      await saveProfile(toInput(role, values));
+      await saveProfile(toInput(role, values), needsConsent && consent);
       setSaved(true);
       window.setTimeout(async () => {
         await refreshProfile();
@@ -204,6 +208,20 @@ function ProfileForm({ role, mode }: { role: Role; mode: "create" | "edit" }) {
           <Field id="phone_number" label={L("Phone number (optional)", "Nombor telefon (pilihan)")} hint={L("Malaysian mobile, e.g. 012-345 6789", "Telefon bimbit Malaysia, cth. 012-345 6789")} error={errors.phone_number?.message}>
             <input id="phone_number" type="tel" inputMode="tel" autoComplete="tel" className="in" placeholder="012-345 6789" aria-invalid={invalid("phone_number")} aria-describedby={describe("phone_number")} {...register("phone_number")} />
           </Field>
+        )}
+
+        {needsConsent && (
+          <div className="f">
+            <label className="pl-consent">
+              <input type="checkbox" checked={consent} onChange={(e) => { setConsent(e.target.checked); setConsentErr(false); }} aria-invalid={consentErr ? "true" : undefined} aria-describedby="consent-error" />
+              <span>
+                {L("My parent or guardian knows I am using Rancang+ and agrees. I have read the ", "Ibu bapa atau penjaga saya tahu saya menggunakan Rancang+ dan bersetuju. Saya telah membaca ")}
+                <Link to="/privacy" target="_blank" rel="noopener">{L("Privacy Policy", "Dasar Privasi")}</Link>.
+              </span>
+            </label>
+            <p className="mt-1.5 text-xs" style={{ color: "var(--muted)" }}>{L("Sign in with a Google account that a parent manages (e.g. Family Link) if you are under 13.", "Log masuk dengan akaun Google yang diuruskan ibu bapa (cth. Family Link) jika anda bawah 13 tahun.")}</p>
+            <div id="consent-error" className="fe" role="alert">{consentErr ? L("Please ask a parent or guardian, then tick this box.", "Sila minta ibu bapa atau penjaga, kemudian tandakan kotak ini.") : ""}</div>
+          </div>
         )}
 
         <button type="submit" className="cta" disabled={isSubmitting} aria-busy={isSubmitting}>

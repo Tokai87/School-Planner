@@ -73,9 +73,11 @@ export default function SettingsPage() {
       <div className="pl-card" style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
         <ShieldCheck size={22} aria-hidden="true" style={{ color: "var(--a)", flex: "none", marginTop: 2 }} />
         <p className="pl-mut" style={{ margin: 0 }}>
-          {L("Rancang+ v1.0. Your subjects, timetable, homework and notes are private to your account — nobody else can see them.", "Rancang+ v1.0. Subjek, jadual, kerja sekolah dan nota anda adalah peribadi kepada akaun anda — tiada orang lain boleh melihatnya.")}
+          {L("Rancang+ v1.0. Your planner is private to your account. A parent can only view it if you link them yourself.", "Rancang+ v1.0. Perancang anda adalah peribadi kepada akaun anda. Ibu bapa hanya boleh melihatnya jika anda memautkan mereka sendiri.")}
         </p>
       </div>
+
+      <p className="pl-mut" style={{ margin: "10px 4px 0" }}><Link to="/privacy" style={{ color: "var(--a)", fontWeight: 600 }}>{L("Privacy Policy", "Dasar Privasi")}</Link> · <Link to="/terms" style={{ color: "var(--a)", fontWeight: 600 }}>{L("Terms of Service", "Syarat Perkhidmatan")}</Link></p>
 
       {error && <div style={{ marginTop: 14 }}><Alert>{error}</Alert></div>}
       <button type="button" className="pl-btn pl-gh pl-wide" style={{ marginTop: 16 }} onClick={handleSignOut} disabled={busy} aria-busy={busy}>

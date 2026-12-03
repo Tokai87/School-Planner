@@ -137,3 +137,21 @@
 .pl-seg4{grid-template-columns:repeat(4,1fr)}
 .pl-seg4 button{font-size:12px;padding:0 2px}
 .pl-addrow{margin:0 0 10px}
+
+/* ---------- legal pages ---------- */
+.legal{max-width:680px;margin:0 auto;padding:16px 20px 56px;font:400 15px/1.6 Inter,sans-serif;color:#1E293B;background:#fff;min-height:100dvh}
+.lg-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.lg-back{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid #E2E8F0;background:#fff;color:#0F172A;cursor:pointer}
+.legal h1{margin:12px 0 2px;font:700 26px/1.2 Poppins,sans-serif;color:#0F172A}
+.lg-date{margin:0 0 20px;color:#64748B;font-size:13px}
+.legal h2{margin:24px 0 6px;font:600 17px/1.3 Poppins,sans-serif;color:#0F172A}
+.legal p{margin:0 0 10px}
+.legal ul{margin:0 0 10px;padding-left:20px}
+.legal li{margin-bottom:6px}
+.legal a{color:#1D4ED8;font-weight:600}
+.lg-other{margin-top:28px}
+
+/* guardian consent checkbox */
+.pl-consent{display:flex;gap:10px;align-items:flex-start;font:400 13.5px/1.45 Inter,sans-serif;color:#1E293B;cursor:pointer}
+.pl-consent input{flex:none;width:22px;height:22px;margin-top:1px;accent-color:var(--a,#1D4ED8)}
+.pl-consent a{color:var(--a,#1D4ED8);font-weight:600}

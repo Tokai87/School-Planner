@@ -8,9 +8,9 @@ export function useProfile() {
   const { user, profile, profileStatus, refreshProfile, retryProfile } = useAuth();
 
   const saveProfile = useCallback(
-    async (input: ProfileInput) => {
+    async (input: ProfileInput, guardianConsent = false) => {
       if (!user) throw new Error("Not signed in");
-      return upsertProfile(user.id, input);
+      return upsertProfile(user.id, input, guardianConsent);
     },
     [user],
   );

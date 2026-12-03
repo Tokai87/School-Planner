@@ -12,10 +12,10 @@ export async function getProfile(userId: string): Promise<Profile | null> {
  * Conflict target is the primary key (= auth.users.id), so repeat sign-ins never create duplicates.
  * RLS additionally enforces id = auth.uid() on the server.
  */
-export async function upsertProfile(userId: string, input: ProfileInput): Promise<Profile> {
+export async function upsertProfile(userId: string, input: ProfileInput, guardianConsent = false): Promise<Profile> {
   const { data, error } = await supabase
     .from("profiles")
-    .upsert({ id: userId, ...input, onboarding_completed: true }, { onConflict: "id" })
+    .upsert({ id: userId, ...input, ...(guardianConsent ? { guardian_consent_at: new Date().toISOString() } : {}), onboarding_completed: true }, { onConflict: "id" })
     .select("*")
     .single();
   if (error) throw error;

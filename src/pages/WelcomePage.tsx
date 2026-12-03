@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useState } from "react";
 import { ChevronRight, ShieldCheck, User } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
@@ -133,7 +134,7 @@ export default function WelcomePage() {
         </p>
         <p className="wl-safe"><ShieldCheck size={17} aria-hidden="true" /> {t.safe}</p>
         <p className="wl-terms">
-          {t.terms[0]}<b>{t.terms[1]}</b>{t.terms[2]}<b>{t.terms[3]}</b>.
+          {t.terms[0]}<Link to="/terms"><b>{t.terms[1]}</b></Link>{t.terms[2]}<Link to="/privacy"><b>{t.terms[3]}</b></Link>.
         </p>
       </div>
 

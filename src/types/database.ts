@@ -21,10 +21,12 @@ export interface Profile {
   gender: Gender | null;
   /** Storage path of the profile photo inside the private "avatars" bucket (`<user id>/avatar-<time>.jpg`). Null = no photo. */
   avatar_path: string | null;
+  /** When a primary student confirmed parent/guardian consent. Null = not recorded. */
+  guardian_consent_at?: string | null;
   onboarding_completed: boolean;
   created_at: string;
   updated_at: string;
 }
 
 /** What the client is allowed to write. `id` always comes from the authenticated session. */
-export type ProfileInput = Omit<Profile, "id" | "created_at" | "updated_at" | "onboarding_completed" | "avatar_path">;
+export type ProfileInput = Omit<Profile, "id" | "created_at" | "updated_at" | "onboarding_completed" | "avatar_path" | "guardian_consent_at">;

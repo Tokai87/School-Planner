@@ -21,6 +21,7 @@ import AlertsPage from "@/pages/planner/AlertsPage";
 import ChildrenPage from "@/pages/planner/ChildrenPage";
 import ChildPage from "@/pages/planner/ChildPage";
 import LinkedChildPage from "@/pages/planner/LinkedChildPage";
+import LegalPage from "@/pages/LegalPage";
 import SettingsPage from "@/pages/planner/SettingsPage";
 import { PublicOnly, RequireAuth, RequireCompleteProfile, RequireIncompleteProfile, RoleGate } from "@/routes/guards";
 
@@ -34,6 +35,8 @@ export function AppRoutes() {
         </Route>
       </Route>
       <Route path="/auth/callback" element={<AuthCallbackPage />} />
+      <Route path="/privacy" element={<LegalPage kind="privacy" />} />
+      <Route path="/terms" element={<LegalPage kind="terms" />} />
 
       {/* Signed in */}
       <Route element={<RequireAuth />}>
