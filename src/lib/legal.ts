@@ -1,5 +1,5 @@
 /** Legal text, English + Bahasa Melayu. Replace CONTACT_EMAIL and review with a professional before a wide public launch. */
-export const CONTACT_EMAIL = "GANTI-EMEL-ANDA@contoh.com"; // TODO: set to the address users should write to
+export const CONTACT_EMAIL = "zul22ana@gmail.com"; // TODO: set to the address users should write to
 export const LAST_UPDATED = "30 Nov 2026";
 
 export interface Section { h: [string, string]; p: Array<[string, string]>; list?: Array<[string, string]> }
