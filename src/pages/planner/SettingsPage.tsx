@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { CalendarDays, ChevronRight, CircleUser, Languages, Library, LogOut, Pencil, ShieldCheck, StickyNote, type LucideIcon } from "lucide-react";
-import { PageHeader, PageShell } from "@/components/planner/ui";
+import { CalendarDays, ChevronRight, CircleUser, Languages, Library, LogOut, Pencil, Trash2, ShieldCheck, StickyNote, type LucideIcon } from "lucide-react";
+import { PageHeader, PageShell, Sheet } from "@/components/planner/ui";
 import DonateCard from "@/components/planner/DonateCard";
 import ParentLinkCard from "@/components/planner/ParentLinkCard";
 import { LangToggle } from "@/components/ui/LangToggle";
@@ -9,7 +9,7 @@ import { Alert } from "@/components/ui/Alert";
 import { Spinner } from "@/components/ui/Spinner";
 import { useAuth } from "@/hooks/useAuth";
 import { useLang } from "@/hooks/useLang";
-import { signOut } from "@/services/authService";
+import { deleteMyAccount, signOut } from "@/services/authService";
 import { logError, toFriendlyMessage } from "@/lib/errors";
 
 function LinkRow({ to, icon: Icon, label, sub }: { to: string; icon: LucideIcon; label: string; sub?: string }) {
@@ -28,6 +28,11 @@ export default function SettingsPage() {
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [delOpen, setDelOpen] = useState(false);
+  const [delText, setDelText] = useState("");
+  const [delBusy, setDelBusy] = useState(false);
+  const [delError, setDelError] = useState<string | null>(null);
+  const phrase = L("DELETE", "PADAM");
   const student = profile?.role !== "parent";
 
   async function handleSignOut() {
@@ -40,6 +45,19 @@ export default function SettingsPage() {
       logError("auth.signOut", e);
       setError(toFriendlyMessage(e, L("We couldn't sign you out. Please try again.", "Kami tidak dapat melog keluar anda. Sila cuba lagi.")));
       setBusy(false);
+    }
+  }
+
+  async function handleDelete() {
+    setDelError(null);
+    setDelBusy(true);
+    try {
+      await deleteMyAccount(profile?.avatar_path);
+      navigate("/", { replace: true });
+    } catch (e) {
+      logError("auth.deleteAccount", e);
+      setDelError(toFriendlyMessage(e, L("We couldn't delete your account. Please try again.", "Kami tidak dapat memadam akaun anda. Sila cuba lagi.")));
+      setDelBusy(false);
     }
   }
 
@@ -91,6 +109,24 @@ export default function SettingsPage() {
       <button type="button" className="pl-btn pl-gh pl-wide" style={{ marginTop: 16 }} onClick={handleSignOut} disabled={busy} aria-busy={busy}>
         {busy ? <Spinner /> : <LogOut size={18} aria-hidden="true" />} {L("Sign out", "Log keluar")}
       </button>
+      <button type="button" className="pl-row pl-danger" style={{ marginTop: 10 }} onClick={() => { setDelText(""); setDelError(null); setDelOpen(true); }}>
+        <span className="pl-ic" style={{ background: "rgba(220,38,38,.12)", color: "#DC2626" }}><Trash2 size={22} aria-hidden="true" /></span>
+        <span className="pl-tx"><b>{L("Delete account", "Padam akaun")}</b><small>{L("Permanently remove your account and data", "Padam akaun dan data anda secara kekal")}</small></span>
+      </button>
+
+      <Sheet open={delOpen} onClose={() => !delBusy && setDelOpen(false)} title={L("Delete account?", "Padam akaun?")}>
+        <p className="pl-mut" style={{ margin: "0 0 10px" }}>
+          {L("This permanently deletes your profile, timetable, homework, exams, notes and any parent links. It cannot be undone.", "Ini akan memadam profil, jadual waktu, kerja sekolah, peperiksaan, nota dan semua pautan ibu bapa anda secara kekal. Ia tidak boleh dibatalkan.")}
+        </p>
+        <label className="pl-f">
+          <span>{L("Type", "Taip")} <b>{phrase}</b> {L("to confirm", "untuk mengesahkan")}</span>
+          <input value={delText} onChange={(e) => setDelText(e.target.value)} autoComplete="off" autoCapitalize="characters" />
+        </label>
+        {delError && <div style={{ marginTop: 10 }}><Alert>{delError}</Alert></div>}
+        <button type="button" className="pl-btn pl-wide pl-del" style={{ marginTop: 14 }} disabled={delBusy || delText.trim().toUpperCase() !== phrase} aria-busy={delBusy} onClick={handleDelete}>
+          {delBusy ? <Spinner /> : <Trash2 size={18} aria-hidden="true" />} {L("Delete my account", "Padam akaun saya")}
+        </button>
+      </Sheet>
     </PageShell>
   );
 }

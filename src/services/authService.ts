@@ -19,3 +19,14 @@ export async function signOut(): Promise<void> {
     await supabase.auth.signOut({ scope: "local" });
   }
 }
+
+/** Permanently deletes the signed-in user's account and all their data, then clears the local session. */
+export async function deleteMyAccount(avatarPath?: string | null): Promise<void> {
+  if (avatarPath) {
+    // Best effort: remove the profile photo file (the database rows are removed by the RPC below).
+    await supabase.storage.from("avatars").remove([avatarPath]).catch(() => undefined);
+  }
+  const { error } = await supabase.rpc("delete_my_account");
+  if (error) throw error;
+  await supabase.auth.signOut({ scope: "local" });
+}

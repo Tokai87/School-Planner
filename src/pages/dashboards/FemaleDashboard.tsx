@@ -44,7 +44,7 @@ export default function FemaleDashboard() {
 
       <div className="fd-hello">
         <div>
-          <h1>{L(`Hi, ${first}!`, `Hai, ${first}!`)} <span aria-hidden="true">{secondary ? "💜" : "🌸"}</span></h1>
+          <h1>{L(`Hi, ${first}!`, `Hai, ${first}!`)}&nbsp;<span aria-hidden="true">{secondary ? "💜" : "🌸"}</span></h1>
           <p>{hello}</p>
           <p className="fd-school">{profile.school_name}</p>
         </div>
