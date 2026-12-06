@@ -3,6 +3,7 @@
 @import "./styles/female.css";
 @import "./styles/welcome.css";
 @import "./styles/planner.css";
+@import "./styles/desktop.css";
 
 @theme {
   --font-heading: "Poppins", ui-sans-serif, system-ui, sans-serif;
