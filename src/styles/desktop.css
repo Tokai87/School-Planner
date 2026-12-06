@@ -25,3 +25,23 @@
   .nav.fnav .fab svg{width:24px;height:24px}
   .pl-sh{max-width:32rem}
 }
+
+/* ---------- Welcome (front page) on desktop: illustrated panel left, features + sign-in right ---------- */
+@media (min-width:1024px){
+  .wl{max-width:1120px;margin:32px auto;min-height:calc(100dvh - 64px);border-radius:40px;box-shadow:0 40px 80px -40px #14224E88;display:grid;grid-template-columns:1.05fr 1fr;grid-template-rows:auto auto 1fr;align-content:stretch}
+  .wl-hero{grid-column:1;grid-row:1 / span 3;height:auto;min-height:100%}
+  .wl-hero:after{display:none}
+  .wl-top{left:28px;right:28px;top:26px}
+  .wl-tag{left:28px;right:auto;top:110px;width:62%;font-size:30px}
+  .wl-tag svg{width:200px;height:12px}
+  .wl-kids{width:min(460px,86%);left:0}
+  .wl-school{width:300px;right:-6px;bottom:40px}
+  .wl-tree{width:96px}
+  .wl-cloud.c1{top:200px}.wl-cloud.c2{top:300px}.wl-cloud.c3{top:150px}
+  .wl-feat{grid-column:2;grid-row:1;margin:72px 44px 0;align-self:end}
+  .wl-feat li{min-height:112px}
+  .wl-feat .ft b{font-size:16px}.wl-feat .ft small{font-size:12.5px}
+  .wl-act{grid-column:2;grid-row:2;padding:28px 44px 24px}
+  .wl-wave{display:none}
+  .wl-terms{margin-top:6px}
+}
