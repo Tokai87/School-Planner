@@ -1,10 +1,11 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { CalendarDays, ChevronLeft, ChevronRight, ClipboardList, FileText, PartyPopper } from "lucide-react";
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, ClipboardList, FileText, Flag, PartyPopper, Star, Sun } from "lucide-react";
 import { Empty, Field, FormFooter, LoadGate, PageHeader, PageShell, Sheet, useAction, useOpenOnNew } from "@/components/planner/ui";
 import { useAuth } from "@/hooks/useAuth";
 import { useLang } from "@/hooks/useLang";
 import { usePlanner } from "@/hooks/usePlanner";
+import { CALENDAR_NOTE, KIND_META, STATES, calendarFor, loadState, nextSchoolHoliday, saveState, stateByCode } from "@/lib/schoolCalendar";
 import { EVENT_KINDS, fmtDate, hhmm, isoWeekday, tint, toKey, todayKey, WEEKDAYS, type EventKind, type PEvent } from "@/lib/planner";
 
 function EventForm({ initial, date, onClose }: { initial: PEvent | null; date: string; onClose: () => void }) {
@@ -49,7 +50,7 @@ function EventForm({ initial, date, onClose }: { initial: PEvent | null; date: s
   );
 }
 
-interface Item { id: string; type: "event" | "exam" | "task"; title: string; sub: string; color: string; ev?: PEvent }
+interface Item { id: string; type: "event" | "exam" | "task" | "school" | "public" | "key"; title: string; sub: string; color: string; ev?: PEvent }
 
 export default function CalendarPage() {
   const { L, lang } = useLang();
@@ -62,6 +63,12 @@ export default function CalendarPage() {
   const [editing, setEditing] = useState<PEvent | "new" | null>(null);
   useOpenOnNew(() => setEditing("new"));
   const student = profile?.role !== "parent";
+  const [stateCode, setStateCode] = useState<string | null>(() => loadState());
+  const [pickState, setPickState] = useState(false);
+  const st = stateByCode(stateCode);
+  const cal = useMemo(() => calendarFor(stateCode, lang), [stateCode, lang]);
+  const next = useMemo(() => nextSchoolHoliday(stateCode, todayKey(), lang), [stateCode, lang]);
+  const fmtShort = (k: string) => fmtDate(k, lang, { day: "numeric", month: "short" });
 
   const byDay = useMemo(() => {
     const map = new Map<string, Item[]>();
@@ -71,12 +78,13 @@ export default function CalendarPage() {
       const kid = e.child_id ? data.children.find((c) => c.id === e.child_id)?.full_name : null;
       push(e.event_date, { id: e.id, type: "event", title: e.title, sub: [L(kind.en, kind.ms), kid].filter(Boolean).join(" · "), color: kind.color, ev: e });
     }
+    for (const list of cal.values()) for (const c of list) push(c.date, { id: c.id, type: c.kind, title: c.title, sub: c.sub, color: KIND_META[c.kind].color });
     if (student) {
       for (const x of data.exams) push(x.exam_date, { id: x.id, type: "exam", title: x.title, sub: [L("Exam", "Peperiksaan"), x.start_time && hhmm(x.start_time)].filter(Boolean).join(" · "), color: "#EF4444" });
       for (const t of data.tasks) if (!t.done) push(t.due_date, { id: t.id, type: "task", title: t.title, sub: L("Homework due", "Kerja sekolah akhir"), color: "#F59E0B" });
     }
     return map;
-  }, [data, student, L]);
+  }, [data, student, L, cal]);
 
   const first = new Date(cursor.y, cursor.m, 1);
   const lead = isoWeekday(first) - 1;
@@ -89,12 +97,30 @@ export default function CalendarPage() {
   };
   const monthLabel = first.toLocaleDateString(lang === "ms" ? "ms-MY" : "en-GB", { month: "long", year: "numeric" });
   const items = byDay.get(selected) ?? [];
-  const icon = { event: PartyPopper, exam: FileText, task: ClipboardList };
+  const icon = { event: PartyPopper, exam: FileText, task: ClipboardList, school: Sun, public: Flag, key: Star };
 
   return (
     <PageShell>
       <PageHeader title={L("Calendar", "Kalendar")} onAdd={() => setEditing("new")} addLabel={L("Add event", "Tambah acara")} />
       <LoadGate>
+        <button type="button" className="pl-sc" onClick={() => setPickState(true)} aria-haspopup="dialog">
+          <Sun size={18} aria-hidden="true" />
+          <span>{st ? `${L("School calendar", "Takwim sekolah")}: ${L("Group", "Kumpulan")} ${st.group} · ${lang === "ms" ? st.ms : st.en}` : L("Choose your state for the school calendar", "Pilih negeri untuk takwim sekolah")}</span>
+          <ChevronDown size={16} aria-hidden="true" />
+        </button>
+        {next && (
+          <div className="pl-nx">
+            <span className="pl-ic" style={{ background: tint(KIND_META.school.color), color: KIND_META.school.color }}><Sun size={22} aria-hidden="true" /></span>
+            <span className="pl-tx">
+              <b>{next.title}</b>
+              <small>
+                {next.days > 0
+                  ? L(`In ${next.days} day${next.days === 1 ? "" : "s"} · ${fmtShort(next.start)} – ${fmtShort(next.end)}`, `${next.days} hari lagi · ${fmtShort(next.start)} – ${fmtShort(next.end)}`)
+                  : L(`Happening now · until ${fmtShort(next.end)}`, `Sedang berlangsung · sehingga ${fmtShort(next.end)}`)}
+              </small>
+            </span>
+          </div>
+        )}
         <div className="pl-card">
           <div className="pl-mon">
             <button type="button" onClick={() => shift(-1)} aria-label={L("Previous month", "Bulan sebelumnya")}><ChevronLeft size={22} aria-hidden="true" /></button>
@@ -115,6 +141,9 @@ export default function CalendarPage() {
               );
             })}
           </div>
+          <div className="pl-leg" aria-hidden="true">
+            {(["school", "public", "key"] as const).map((k) => <span key={k}><i style={{ background: KIND_META[k].color }} />{L(KIND_META[k].en, KIND_META[k].ms)}</span>)}
+          </div>
         </div>
 
         <h2 className="pl-h2">{fmtDate(selected, lang, { weekday: "long", day: "numeric", month: "long" })}</h2>
@@ -125,6 +154,14 @@ export default function CalendarPage() {
         ) : (
           items.map((it) => {
             const Icon = icon[it.type];
+            if (it.type === "school" || it.type === "public" || it.type === "key") {
+              return (
+                <div key={`${it.type}${it.id}`} className="pl-row" style={{ cursor: "default" }}>
+                  <span className="pl-ic" style={{ background: tint(it.color), color: it.color }}><Icon size={22} aria-hidden="true" /></span>
+                  <span className="pl-tx"><b>{it.title}</b><small>{it.sub}</small></span>
+                </div>
+              );
+            }
             return (
               <button key={`${it.type}${it.id}`} type="button" className="pl-row" onClick={() => (it.ev ? setEditing(it.ev) : navigate(it.type === "exam" ? "/exams" : "/tasks"))}>
                 <span className="pl-ic" style={{ background: tint(it.color), color: it.color }}><Icon size={22} aria-hidden="true" /></span>
@@ -134,7 +171,20 @@ export default function CalendarPage() {
             );
           })
         )}
+        <p className="pl-note">{L(CALENDAR_NOTE.en, CALENDAR_NOTE.ms)}</p>
       </LoadGate>
+      <Sheet open={pickState} onClose={() => setPickState(false)} title={L("School calendar", "Takwim sekolah")}>
+        <form onSubmit={(e) => e.preventDefault()}>
+        <p className="pl-mut" style={{ margin: "0 0 12px" }}>{L("Choose the state your school is in. Kedah, Kelantan and Terengganu follow Kumpulan A; every other state follows Kumpulan B.", "Pilih negeri sekolah anda. Kedah, Kelantan dan Terengganu mengikut Kumpulan A; negeri lain mengikut Kumpulan B.")}</p>
+        <div className="pl-chips">
+          {STATES.map((x) => (
+            <button key={x.code} type="button" aria-pressed={stateCode === x.code} onClick={() => { setStateCode(x.code); saveState(x.code); setPickState(false); }}>
+              {lang === "ms" ? x.ms : x.en} <small style={{ opacity: 0.7 }}>({x.group})</small>
+            </button>
+          ))}
+        </div>
+        </form>
+      </Sheet>
       <Sheet open={editing !== null} onClose={() => setEditing(null)} title={editing && editing !== "new" ? L("Edit event", "Ubah acara") : L("New event", "Acara baharu")}>
         {editing !== null && <EventForm initial={editing === "new" ? null : editing} date={selected} onClose={() => setEditing(null)} />}
       </Sheet>
