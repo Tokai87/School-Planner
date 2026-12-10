@@ -207,3 +207,10 @@ button.pl-cl{cursor:pointer}
 .pl-leg span{display:inline-flex;align-items:center;gap:5px}
 .pl-leg i{width:8px;height:8px;border-radius:50%;display:inline-block}
 .pl-note{margin:14px 4px 0;font-size:12px;line-height:1.45;color:var(--muted)}
+/* journal */
+.pl-lock{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;padding:10px 12px;border-radius:14px;background:var(--as);color:var(--a);font-size:12.5px;line-height:1.45}
+.pl-lock svg{flex:none;margin-top:1px}
+.pl-moods{display:flex;gap:8px}
+.pl-moods button{flex:1;min-height:48px;border-radius:14px;border:1.5px solid #DCE4F5;background:#fff;font-size:24px;cursor:pointer}
+.pl-moods button[aria-pressed=true]{border-color:var(--a);background:var(--as)}
+.pl-mood{font-size:24px;background:var(--as)}
