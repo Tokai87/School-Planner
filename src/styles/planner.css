@@ -191,3 +191,19 @@ button.pl-cl{cursor:pointer}
 .pl-pill svg{display:none}
 .pl-hd h1{white-space:nowrap}
 .pl-qr{display:block;width:100%;max-width:300px;height:auto;margin:0 auto;border-radius:18px}
+.pl-danger .pl-tx b{color:#DC2626}
+.pl-btn.pl-del{background:#DC2626;box-shadow:0 12px 20px -12px #DC2626}
+.pl-btn.pl-del:disabled{opacity:.45}
+/* header: keep title readable beside the "Hari Ini" pill and + button on narrow phones */
+.pl-hd h1{font-size:clamp(18px,5.6vw,22px);overflow:hidden;text-overflow:ellipsis}
+@media (max-width:380px){.pl-hd{gap:6px}.pl-hd .bk{width:40px;height:40px}.pl-pill{padding:0 10px;font-size:12.5px}}
+/* school calendar (cuti sekolah / cuti umum / tarikh penting) */
+.pl-sc{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:0 0 10px;padding:0 14px;border-radius:14px;border:1.5px solid #DCE4F5;background:#fff;color:var(--a);font:600 13px Inter,sans-serif;text-align:left;cursor:pointer}
+.pl-sc span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-nx{display:flex;align-items:center;gap:12px;margin:0 0 10px;padding:12px;border-radius:18px;background:#ECFDF3;border:1px solid #CFF3DC}
+.pl-nx .pl-tx b{display:block;font:600 15px Poppins,sans-serif}
+.pl-nx .pl-tx small{display:block;margin-top:2px;font-size:12.5px;color:var(--muted)}
+.pl-leg{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin-top:10px;font-size:12px;color:var(--muted)}
+.pl-leg span{display:inline-flex;align-items:center;gap:5px}
+.pl-leg i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.pl-note{margin:14px 4px 0;font-size:12px;line-height:1.45;color:var(--muted)}
